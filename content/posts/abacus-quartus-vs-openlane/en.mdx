@@ -1,0 +1,65 @@
+---
+title: "Quartus vs. OpenLane at 11:30 PM: hitting silicon walls on the abacus FPGA logic"
+summary: "What broke when I fed my DE10-Lite Verilog into SKY130A, fixing the PDN-0175 pitch error, switching to KLayout, and finally tracing why the PLL is there."
+date: "2026-11-25"
+type: "build-log"
+tags: ["FPGA", "Hardware", "Systems"]
+featured: false
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+Tonight I tried pushing the full `top_abaco.v` module through the **OpenLane / SKY130A** ASIC flow and ran straight into a wall.
+
+Looking at the error logs, the mistake was obvious. My top-level Verilog instantiates `my_pll` (`altpll`) and `Sensor` (the Altera Modular ADC). Those are physical Intel hardware blocks baked into the DE10-Lite FPGA. OpenLane and Yosys do not have a blueprint for them and cannot synthesize them into standard cells.
+
+That split my workflow cleanly in two:
+
+- **Physical DE10-Lite build:** Stays in Intel Quartus. I need to drop my Aldec simulation bypass (`mock_hardware.v`) and wire `Sensor.qsys` and `my_pll.qip` back in.
+- **OpenLane ASIC flow:** Only for standalone, portable digital modules like `column_decoder`.
+
+## Two midnight crashes on `column_decoder`
+
+Isolating `column_decoder` still took a few retries before signoff:
+
+1. **23:22 (`abaco` run):** Died at Step 0 with 2 Verilator linter errors before synthesis even started.
+2. **23:33 (`column_decoder` run):** Cleared linting (0 errors, 0 warnings) and synthesis, then crashed at Step 6 during Power Distribution Network generation with `[ERROR PDN-0175] Pitch 3.9100 is too small for, must be atleast 6.6000`. The automatic floorplan had packed the core down to `15.64 x 13.6`, leaving no room for the SKY130 power rails.
+
+Switching to an explicit `100 x 100` die area cleared the PDN error and got the layout through signoff.
+
+```json title="designs/column_decoder/config.json"
+{
+  "DESIGN_NAME": "column_decoder",
+  "VERILOG_FILES": "dir::src/*.v",
+  "DIE_AREA": "0 0 100 100",
+  "FP_SIZING": "absolute"
+}
+```
+
+<Callout variant="insight" title="Skip Docker X11 on macOS">
+  No PNG preview came out of the run, and trying to launch Magic from inside Docker on Apple Silicon meant fighting XQuartz and X11 forwarding. Opening `column_decoder.gds` natively in KLayout took ten seconds and worked immediately.
+</Callout>
+
+## Tracing `my_pll` instead of treating it as boilerplate
+
+While untangling the Quartus and OpenLane files, I stopped and actually traced why `my_pll` is in `top_abaco.v`. The DE10-Lite board clock runs at `50 MHz`, which is too fast for the Modular ADC. The PLL steps it down to a stable `10 MHz` (`pll_10mhz`) and holds the polling state machine in reset until `pll_locked` goes high so the abacus logic never starts on an unstable clock.
+
+Drawing the five polling states out in TikZ made the settling delays much clearer than reading nested Verilog `case` blocks.
+
+<DiagramFrame
+  title="top_abaco.v ADC polling state machine"
+  caption="Five-state loop (WAIT FOR PLL, WARMUP, SETTLE DELAY 1, TRIGGER SEQUENCE, CAPTURE & ADVANCE) drafted in TikZ alongside the Verilog."
+>
+  <AbacoFsmDiagram />
+</DiagramFrame>
+
+<PhotoGallery
+  caption="Layout output from the Nov 25 OpenLane run. Replace placeholder with the KLayout screenshot in public/posts/abacus-quartus-vs-openlane/."
+  slides={[
+    {
+      label: "Figure 01: SKY130 column_decoder in KLayout",
+      detail: "Native macOS KLayout view of column_decoder.gds after setting DIE_AREA to 100x100 to clear PDN-0175.",
+      tone: "lilac",
+    },
+  ]}
+/>

@@ -1,0 +1,84 @@
+---
+title: "Why negative numbers stay, why PLA melts, and the rotation axis I forgot"
+summary: "Re-reading Rafael Meza Cruz's 2019 thesis saved the project's purpose, and one long design session uncovered four mechanical and wiring fixes for the final month."
+date: "2026-12-07"
+type: "build-log"
+tags: ["Hardware", "Accessibility", "CAD"]
+featured: true
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+Today I seriously considered dropping negative numbers just to make the hardware easier to finish in a month.
+
+In an earlier delivery, I had already simplified `bead_tracker.v` down to a single threshold split. At that point, the 12-bit analog ADC was basically acting like a glorified digital switch:
+
+```verilog title="bead_tracker.v"
+if (voltage_in > 12'd2000)
+    state_out <= 2'b00; // Bead moved / empty
+else
+    state_out <= 2'b01; // Bead resting / magnet detected
+```
+
+Dropping polarity tracking would let me throw out the analog Hall sensors, the PLL, and the ADC settling timers, and replace everything with cheap digital Hall switches.
+
+Before making that cut, I went back and read **Rafael Meza Cruz's 2019 BUAP master's thesis** (*Diseño de ábaco para operaciones básicas y ecuaciones de primer grado: un estudio con personas con discapacidad visual*). That killed the shortcut immediately.
+
+<Callout variant="a11y" title="Negative numbers are the whole point">
+  Standard tools for visually impaired students, like the Cranmer abacus and the arithmetic box, stop at arithmetic and square roots. Meza Cruz designed this 4-quadrant abacus specifically so students can solve first-degree linear equations like 4x - 9 = 2x - 3, placing variables in quadrants A and B and independent terms in C and D. In his wooden prototype, every bead has a smooth side (positive) and a rough side (negative) that the student rotates in place. Remove negative numbers and this just becomes another electronic Cranmer abacus.
+</Callout>
+
+I also wondered about splitting the sensing: one sensor for bead position and one magnet only when the bead is negative. Doing the part count killed that fast. Turning 168 sensing points into 336 components would double the exact wiring mess I am already stuck on. Keeping analog bipolar sensing with one Hall sensor per slot is still the cleanest electrical design.
+
+## Mistake 1: Assuming I could wire or solder directly on PLA
+
+Putting sensors on a breadboard worked fine, so I underestimated how brutal the jump to a 3D-printed baseplate would be without a custom PCB.
+
+Even if I lay conductive copper tape strips on the back of the print for shared `5V` and `GND` rails, touching a `300°C` soldering iron to copper tape sitting on PLA melts straight through the plastic. On top of that, standard PVC jumper cables are way too thick. There is literally no physical room between columns to route hundreds of them.
+
+The practical workaround without waiting on a factory PCB:
+
+- Switch from jumper wires to **30 AWG enameled magnet wire**, which is thin enough to bundle dozens of lines inside a narrow printed channel.
+- Never bring a soldering iron near the PLA. Either solder cold harnesses on a desk breadboard first and press them into the print afterward, or skip heat completely with a **conductive copper tape sandwich** for power rails and **cold conductive wire glue** for the signal pins.
+- Stop pulling every wire back to one central breadboard. Mount a **16-channel analog multiplexer (`CD74HC4067`)** directly on the back of each quadrant so individual sensor leads stay under two inches.
+
+## Mistake 2: Putting passive steel between the magnet and the sensor
+
+Once I decided to let the `1x2 mm` magnets handle sensing only, I needed a tactile click that would self-center the bead without magnetic repulsion. Passive steel targets (clipped paperclips, `1 mm` stainless steel dowel pins, or `1 mm` bearing balls) looked promising because steel attracts both magnetic poles without having a polarity of its own.
+
+Then I caught the physics flaw. If a piece of steel sits **between** the bead and the Hall effect sensor, the steel shields and distorts the magnetic flux lines. The sensor underneath goes blind. Moving the sensor further down to make space does not work either, because the `1x2 mm` magnet field drops off within a couple of millimeters.
+
+That leaves two valid options: flank the sensor with two steel pins to the left and right so the vertical path stays clear, or drop metal targets completely and place the sensor behind a single-layer **`0.2 mm` PLA window** directly underneath a molded valley.
+
+## Mistake 3: Solving position in 3D and forgetting spin
+
+To stop beads from getting trapped halfway up a flat track by static friction, the baseplate needs a **bistable W-shape**: two V-valleys separated by a steep peak (`45 degrees` or steeper so PLA friction cannot hold a bead on the slope).
+
+I ran a quick Matter.js physics animation in the browser to check the 45-degree track. The bead slid cleanly into the exact bottom of the valley every time. Watching it land right over the sensor immediately made me notice what was still broken.
+
+<Callout variant="insight" title="The missing rotational detent">
+  A V-cradle centers X, Y, and Z, but it does nothing to stop a round bead from rotating freely on the rod. A student can spin a spherical bead 45 or 90 degrees and leave it resting right at the bottom of the valley with the 1x2 mm magnet pointing sideways at the wall instead of straight down at the 0.2 mm sensor window. The bead shape itself needs a rotational lock (an oval/pill cross-section or flattened top and bottom faces) so it physically snaps to 0 degrees or 180 degrees.
+</Callout>
+
+<PhotoGallery
+  caption="Alignment experiments from Dec 7. Swap placeholders with simulation captures and CAD screenshots in public/posts/abacus-keeping-negatives-and-fixing-alignment/."
+  slides={[
+    {
+      label: "Figure 01: Bistable W-track simulation",
+      detail: "45-degree peak-and-valley physics test confirming zero middle resting states and exposing the missing rotational lock.",
+      tone: "seafoam",
+    },
+    {
+      label: "Figure 02: Oval vs. flat-tire bead profiles",
+      detail: "Candidate bead cross-sections designed to lock magnetic orientation at 0 and 180 degrees over the 0.2 mm PLA sensor window.",
+      tone: "paper",
+    },
+  ]}
+/>
+
+## Plan for the next four weeks
+
+1. **Print a 1-column mechanical test:** Try an oval bead and a flat-top/flat-bottom bead on a single-column `45°` W-track with a `0.2 mm` sensor window underneath.
+2. **Measure real ADC voltages:** Wire that single column to the DE10-Lite with 30 AWG wire, record actual voltages for positive, neutral, and negative (including slightly sloppy alignment), and widen the thresholds in `bead_tracker.v` so software absorbs minor mechanical slop.
+3. **Freeze the column before scaling:** Do not print all 168 beads until one column slides smoothly, snaps cleanly at `0°` and `180°`, and reads reliably every time.
+4. **Test blindfolded with the teacher:** Confirm that both the tactile lock and the smooth/rough negative texture are unmistakable by touch before assembling the rest of the quadrants.

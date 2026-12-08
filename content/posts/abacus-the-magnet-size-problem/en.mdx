@@ -1,0 +1,46 @@
+---
+title: "4x2 mm vs. 1x2 mm magnets: when real plastic beats the breadboard"
+summary: "Moving the tactile abacus onto the Bambu Lab A1 Mini exposed a magnetic crosstalk problem, weak holding force, and the real cost of assembling 168 custom beads."
+date: "2026-12-03"
+type: "build-log"
+tags: ["Hardware", "3D Printing", "Accessibility"]
+featured: false
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+Moving from Verilog back to the Bambu Lab A1 Mini reminded me how fast physical tolerances can wreck a clean diagram.
+
+I 3D printed the rectangular base and a test batch of beads. The original plan used **4x2 mm neodymium magnets**. With a metal clip underneath, a single bead felt awesome. It slid over the spot and locked in with a sharp click.
+
+Then I loaded a full column of four beads onto one rod. Their magnetic fields were way too strong for that spacing. By the time I slid the third or fourth bead close, the neighboring field grabbed it and flipped it around. I could not keep all four beads facing the same direction on one axis.
+
+## Swapping in 1x2 mm magnets
+
+Short on time, I reprinted the beads to fit **1x2 mm magnets** I already had on my desk.
+
+- **What got better:** The magnetic interference vanished, and the SS39ET Hall sensors still picked up the 1x2 mm magnets when held right over them.
+- **What broke:** The holding force basically disappeared. Without that pull, the beads no longer lock into the counting positions. Even while looking straight at the board, parking a bead dead-center over the sensor felt finicky.
+
+For a blind student verifying a calculation by touch, a bead that sits two millimeters off the sensor and silently fails to register is unusable.
+
+<Callout variant="insight" title="Two jobs fighting each other">
+  I have been asking one tiny magnet to do two contradictory things: stay weak enough not to disturb the next bead, and stay strong enough to snap the bead into place with a tactile click. Those two constraints do not meet in the middle.
+</Callout>
+
+## The 168-bead reality check
+
+Printing one test column also made me pause and look at the full scale of this project. Four quadrants with seven rods and five beads per rod means **168 individual beads** (or 140+ sensing slots depending on the quadrant layout).
+
+I do not mind running the A1 Mini, but gluing tiny magnets into 168 custom parts makes me worry about what happens to this project after my deadline. If the abacus is supposed to be affordable and easy for another teacher or school to assemble, turning it into a fragile custom-magnet craft kit is going in the wrong direction.
+
+<PhotoGallery
+  caption="First physical tests on the Bambu Lab A1 Mini. Swap placeholder with bench photos in public/posts/abacus-the-magnet-size-problem/."
+  slides={[
+    {
+      label: "Figure 01: Baseplate and 1x2 mm bead print",
+      detail: "First printed rectangular frame and bead batch after moving away from 4x2 mm magnets that flipped adjacent beads.",
+      tone: "paper",
+    },
+  ]}
+/>

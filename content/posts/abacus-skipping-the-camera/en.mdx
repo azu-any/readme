@@ -1,0 +1,30 @@
+---
+title: "Why I dropped the camera before building the tactile abacus"
+summary: "Early design notes on rejecting computer vision for an audio-assisted abacus and choosing contactless analog Hall effect sensors instead."
+date: "2026-08-24"
+type: "build-log"
+tags: ["Hardware", "Accessibility"]
+featured: false
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+When I started planning an audio-assisted version of a 4-quadrant tactile abacus for visually impaired middle-school students, the first question was simple: how should the board know where the beads are?
+
+An overhead camera came up early as a way to avoid wiring electronics into the frame. I shut that idea down pretty quickly. All we actually need to know is whether a bead moved and which side is facing out. Putting a camera above the board brings in lighting changes, calibration drift, and a bulky mount that no teacher wants to set up in a normal classroom.
+
+<Callout variant="a11y" title="Hands are always on the board">
+  Visually impaired students read an abacus by keeping their fingers directly on the beads while they count and check intermediate steps. A top-down camera gets blocked by the exact interaction the tool is meant to support.
+</Callout>
+
+## Moving to contactless magnetic sensing
+
+Instead of vision, I switched to **SS39ET linear analog Hall effect sensors** hidden underneath the counting positions, multiplexed into an FPGA ADC (starting with a Terasic DE10-Lite).
+
+I picked linear analog sensors over basic digital Hall switches for one reason: polarity. An SS39ET sits around `1.65V` when no magnet is nearby, rises toward high voltage for one magnetic pole, and drops toward low voltage for the opposite pole. On paper, that gives me three readable states from a single sensor:
+
+1. **Empty:** Baseline voltage near `1.65V`.
+2. **Positive bead:** High voltage reading.
+3. **Negative bead:** Low voltage reading when the bead is rotated.
+
+One sensor per counting slot keeps the part count down to 168 channels across all four quadrants. I have not touched the physical 3D print or the wiring harness yet, so right now this only works cleanly on paper and on a small test breadboard.
