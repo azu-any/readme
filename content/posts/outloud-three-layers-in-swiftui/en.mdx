@@ -1,0 +1,43 @@
+---
+title: "Splitting PDF remediation into three SwiftUI layers (and hearing it out loud)"
+summary: "Building the OutLoud macOS prototype around progressive disclosure — semantic tags, Bezier reading-order lines, and table/alt-text inspection — plus an AVSpeechSynthesizer preview."
+date: "2026-11-22"
+type: "build-log"
+tags: ["Accessibility", "SwiftUI", "Systems"]
+featured: false
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+Once the Python pipeline started emitting normalized `Slide IR` JSON across all five decks (`489` regions total), I moved into Phase 4: building the native macOS remediation app (**OutLoud**) in SwiftUI.
+
+My first layout instinct was to put everything on one canvas at once — bounding boxes, sequence numbers, table cell grids, and alt-text fields. On a dense slide like *Moore vs. Mealy* (12 regions, two columns, and a comparison table), that immediately turns into visual clutter.
+
+## Three separate layers instead of one crowded canvas
+
+Borrowing the progressive-disclosure idea from *FormA11y*, I split the workspace into three focused steps in the left sidebar:
+
+1. **Elements (Semantic Audit):** Color-coded bounding boxes (`<H1>`, `<H2>`, `<LI>`, `<Table>`, `<Figure>`), model confidence bars, and a one-click button to mark decorative elements as `<Artifact>`.
+2. **Reading Order:** Dims the text boxes and draws numbered nodes connected by curved Bezier flow lines so you can verify column-first traversal at a glance. On two-column slides, our recursive XY-Cut + DAG engine dropped the Reading Order Error Rate from `0.238` to `0.000`, and if anything still looks off you can drag-and-drop items in the right list.
+3. **Metadata & Tables:** Switches the inspector dynamically between an interactive 2D table grid (`<TH col>`, `<TH row>`, `<TD>`) and the 3-tier ACM alt-text editor fed by FastVLM-0.5B.
+
+<DiagramFrame
+  title="Figure 01: OutLoud Layer 2 — Reading Order Sequencing"
+  caption="Curved Bezier flow lines on Slide 3 (Moore vs. Mealy) verifying title -> left column -> right column -> comparison table traversal (ROER: 0.00)."
+>
+  <img
+    src="/posts/outloud-three-layers-in-swiftui/reading-order-layer.png"
+    alt="OutLoud macOS SwiftUI app showing Slide 3 in Reading Order mode with numbered nodes 1 through 12 connected by dashed purple Bezier curves and a reorderable list on the right."
+    className="w-full rounded-[8px]"
+  />
+</DiagramFrame>
+
+## Hearing the slide instead of guessing
+
+The feature that made debugging feel completely different was wiring **Speak OutLoud** (`AVSpeechSynthesizer`) into the toolbar. Clicking it reads the current slide in the exact sequenced reading order while highlighting the active bounding box on the canvas in real time.
+
+<Callout variant="a11y" title="Your ears catch mistakes your eyes skip">
+  A reading-order bug or an awkward table header is easy to miss when scanning boxes visually. Hearing the synthesizer jump from the left column to the right column mid-sentence makes the error obvious in two seconds.
+</Callout>
+
+The UI prototype is working end-to-end across multi-page PDFs now, but the final piece — **Phase 5** (injecting `StructTreeRoot`, `StructElem`, and `MCIDs` directly back into the PDF stream and validating with VeraPDF / PAC) — is still ahead.

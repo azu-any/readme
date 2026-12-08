@@ -1,0 +1,50 @@
+---
+title: "What 'Print to PDF' handouts do to a screen reader"
+summary: "Testing a 2-slides-per-page printed lecture handout revealed that over 93% of native text vanishes — and why splitting 16:9 viewports has to happen before OCR."
+date: "2026-10-25"
+type: "build-log"
+tags: ["Accessibility", "ML", "Systems"]
+featured: false
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+A lot of professors do not export slides directly from Keynote or PowerPoint. They hit **Print → Save as PDF** with two slides per portrait page. My advisor asked me to test what happens to my pipeline on one of those handouts (`SE1-printed.pdf`, 12 portrait pages containing 24 slides).
+
+The result was worse than I expected.
+
+## Over 93% of the lecture was gone
+
+The print driver flattens the actual slide bodies into embedded raster bitmaps and only leaves printer chrome in the text stream. Across all 12 pages, PyMuPDF extracted **689 characters total** — an average of `57` characters per page.
+
+On pages 2 through 11, the native PDF stream held between **18 and 23 characters per page**.
+
+<Callout variant="a11y" title="What a blind student actually hears">
+  If someone opens `SE1-printed.pdf` with VoiceOver today, pages 2 through 11 read something like `"24/10/26, 2, 3, 3, 4, 4"` and then stop. The entire engineering lecture is completely silent.
+</Callout>
+
+Running on-device OCR across those same 12 pages jumped the extracted content from `689` characters to **9,639 characters (`1,864` words)** — a **14.0x** recovery overall, and **62.5x** on page 2 (`18` characters to `1,125`).
+
+## Running OCR on the full page still breaks reading order
+
+Just turning on OCR was not enough. Two things immediately went wrong on the full portrait handout page:
+
+1. **Layout collapse:** YOLOv8-DocLayNet saw two miniature slides sitting on a white portrait sheet and labeled each entire slide as a single `<Picture>` (`22` false picture boxes across 12 pages).
+2. **Cross-column bleeding:** Naive full-page OCR read straight across two-column cards on the same slide, gluing left and right sentences into gibberish lines.
+
+## Stage 0: split the slide viewports first
+
+Before running OCR or layout detection, I added a quick geometry pass using PyMuPDF's vector drawings (`page.get_drawings()`). Each printed slide sits inside an exact 16:9 border rectangle (`480 x 270 pt`). Cropping each detected rectangle into its own 300 DPI canvas fixed both problems at once — YOLOv8 immediately recovered internal `<Table>` and `<Section-header>` regions again, and OCR stayed scoped to one slide at a time.
+
+<DiagramFrame
+  title="Figure 01: Printed handout grid vs. Stage 0 cropped 16:9 viewport"
+  caption="Detecting the 480x270 pt slide borders with page.get_drawings() isolates each slide before layout detection and OCR run."
+>
+  <img
+    src="/posts/outloud-printed-handouts-break-everything/handout-split.png"
+    alt="Left shows a portrait PDF handout with two slides outlined in cyan; right shows the top Moore vs. Mealy slide isolated at 300 DPI."
+    className="w-full rounded-[8px]"
+  />
+</DiagramFrame>
+
+That also turned into a clean three-branch router in `HybridExtractor`: native digital slides go straight to PyMuPDF (`~12 ms`), portrait multi-slide handouts trigger Stage 0 viewport cropping + OCR, and single-canvas scans go straight to full-page OCR.

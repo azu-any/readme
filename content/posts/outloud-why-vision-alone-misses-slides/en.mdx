@@ -1,0 +1,47 @@
+---
+title: "Why vision alone misses 62% of text on lecture slides"
+summary: "Benchmarking YOLOv8, YOLOv11, and MobileNetV3 on real university slides showed why pure object detection cannot tag a deck on its own — and why PyMuPDF cannot either."
+date: "2026-10-12"
+type: "build-log"
+tags: ["Accessibility", "ML", "Systems"]
+featured: false
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+For my honors thesis, I am building an on-device pipeline (**OutLoud**) that takes flat university lecture PDFs and turns them into logically structured **PDF/UA (ISO 14289-1)** documents that screen readers can actually navigate.
+
+The first instinct when you look at broken PDFs is to rasterize every slide and throw a document layout detector at it. After running Phase 1 benchmarks on 10 real engineering slides from `SE3.pdf` (`95` native text blocks total), that assumption fell apart fast.
+
+## What broke in the baseline models
+
+I tested three lightweight detectors on Apple Silicon against the `95` ground-truth text blocks:
+
+- **MobileNetV3-SSDLite (COCO):** Too many rigid anchor priors. It classified state-machine circles as `"clock"` and produced unusable bounding boxes (`184.3 ms`).
+- **YOLOv11-Nano (COCO base):** Fast (`131.4 ms`, `5.35 MB`), but without document-domain fine-tuning it only caught `5` boxes (`5.3%` coverage).
+- **YOLOv8-Nano (DocLayNet):** Much better on macro containers (`<Table>`, `<Section-header>`, `<Picture>`) and fast enough for real-time use (`93.8 ms` steady-state, `5.97 MB`). Still, it only covered **36 of 95 text blocks (`37.9%`)**.
+
+That means even with a document-trained model, **62.1% of the slide text simply disappeared**.
+
+<Callout variant="insight" title="Slides are not papers">
+  DocLayNet is mostly dense multi-column articles and reports with clear paragraph margins. University slides are full of floating badges, card headers, equation fragments, and tiny state-diagram labels (`S0`, `S1`, `x=1/z=0`). A pure visual detector treats half of those as background noise.
+</Callout>
+
+## Why PyMuPDF alone is not the answer either
+
+My thesis advisor asked a fair question: if PyMuPDF already extracts `100%` of digital glyphs from the PDF stream, why run object detection at all?
+
+Because a PDF does not store an HTML DOM or semantic tags by default — it only stores glyph-drawing operators (`BT`, `Tf`, `Tm`, `Tj`). When I dumped slide 3 (*Moore vs. Mealy*) with `page.get_text("html")`, PyMuPDF turned a clear 5x3 comparison table into **15 disconnected `<p>` blocks** with zero `<table>`, `<h1>`, or `<td>` tags.
+
+<DiagramFrame
+  title="Figure 01: PyMuPDF HTML dump vs. YOLOv8-DocLayNet on Slide 3"
+  caption="Left: PyMuPDF captures all text but flattens the comparison table into 15 raw paragraphs. Right: YOLOv8-DocLayNet recovers the macro <Table> and <Section-header> containers."
+>
+  <img
+    src="/posts/outloud-why-vision-alone-misses-slides/pymupdf-vs-od.png"
+    alt="Side-by-side comparison of Slide 3 showing PyMuPDF flat red paragraph boxes on the left and YOLOv8 DocLayNet cyan table and green section header boxes on the right."
+    className="w-full rounded-[8px]"
+  />
+</DiagramFrame>
+
+Neither side works alone, so Phase 2 is going to fuse them: pull `100%` of native vector spans from PyMuPDF, intersect them geometrically with the visual `<Table>`, `<Figure>`, and `<Section-header>` containers, and promote every orphaned text block into `<P>` or `<LI>` so missed text drops to zero.

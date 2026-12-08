@@ -42,6 +42,34 @@
       <description>What broke when I fed my DE10-Lite Verilog into SKY130A, fixing the PDN-0175 pitch error, switching to KLayout, and finally tracing why the PLL is there.</description>
     </item>
     <item>
+      <title>Splitting PDF remediation into three SwiftUI layers (and hearing it out loud)</title>
+      <link>https://readme.azuanymila.me/posts/outloud-three-layers-in-swiftui</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/outloud-three-layers-in-swiftui</guid>
+      <pubDate>Sun, 22 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Building the OutLoud macOS prototype around progressive disclosure — semantic tags, Bezier reading-order lines, and table/alt-text inspection — plus an AVSpeechSynthesizer preview.</description>
+    </item>
+    <item>
+      <title>Running FastVLM-0.5B locally on slides: fast, but it hallucinates without OCR</title>
+      <link>https://readme.azuanymila.me/posts/outloud-fastvlm-needs-grounding</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/outloud-fastvlm-needs-grounding</guid>
+      <pubDate>Sun, 08 Nov 2026 12:00:00 GMT</pubDate>
+      <description>Notes from benchmarking Apple&apos;s FastVLM-0.5B on 29 engineering slide figures on Apple Silicon MPS and why grounded prompting is mandatory.</description>
+    </item>
+    <item>
+      <title>What &apos;Print to PDF&apos; handouts do to a screen reader</title>
+      <link>https://readme.azuanymila.me/posts/outloud-printed-handouts-break-everything</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/outloud-printed-handouts-break-everything</guid>
+      <pubDate>Sun, 25 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Testing a 2-slides-per-page printed lecture handout revealed that over 93% of native text vanishes — and why splitting 16:9 viewports has to happen before OCR.</description>
+    </item>
+    <item>
+      <title>Why vision alone misses 62% of text on lecture slides</title>
+      <link>https://readme.azuanymila.me/posts/outloud-why-vision-alone-misses-slides</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/outloud-why-vision-alone-misses-slides</guid>
+      <pubDate>Mon, 12 Oct 2026 12:00:00 GMT</pubDate>
+      <description>Benchmarking YOLOv8, YOLOv11, and MobileNetV3 on real university slides showed why pure object detection cannot tag a deck on its own — and why PyMuPDF cannot either.</description>
+    </item>
+    <item>
       <title>Why I dropped the camera before building the tactile abacus</title>
       <link>https://readme.azuanymila.me/posts/abacus-skipping-the-camera</link>
       <guid isPermaLink="true">https://readme.azuanymila.me/posts/abacus-skipping-the-camera</guid>

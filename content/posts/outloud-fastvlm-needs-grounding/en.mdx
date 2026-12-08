@@ -1,0 +1,30 @@
+---
+title: "Running FastVLM-0.5B locally on slides: fast, but it hallucinates without OCR"
+summary: "Notes from benchmarking Apple's FastVLM-0.5B on 29 engineering slide figures on Apple Silicon MPS and why grounded prompting is mandatory."
+date: "2026-11-08"
+type: "note"
+tags: ["Accessibility", "ML"]
+featured: false
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+To generate **ACM 3-tier alt-text** (Visual Summary, Key Details, Pedagogical Takeaway) without uploading course decks to a cloud API, I benchmarked **Apple FastVLM-0.5B** locally on Apple Silicon (`MPS`) across all **29 figures** detected in my five test decks.
+
+Speed was surprisingly solid:
+
+- **Figure 1 (MPS warm-up):** `2,836 ms`
+- **Median steady-state latency:** `1,306 ms` per figure (`1,257 ms` min, `1,361 ms` average)
+- **Output size:** `~55.8` words (`348` characters) per structured draft
+
+What caught my attention was the sharp quality gap between grounded and ungrounded figures.
+
+On `SE3.pdf`, Phase 2 extracted the slide's `<H1>` title and the vector labels inside each diagram (like `S0`, `S1`, `S2`, `S3`, `0/0`, `1/0`, `1/1`) and injected them into the prompt. With those tokens present, FastVLM-0.5B stayed on topic and referenced real states and transitions (`S3 -(1/1)-> S1` on the Mealy detector).
+
+On flattened figures from `SE1.pdf` and `SE2.pdf` where `grounded_labels` was empty and the title fell back to `"Slide 15"`, the 0.5B model happily invented generic university filler (*"niveles de educación en la Universidad..."*).
+
+<Callout variant="constraint" title="Draft assistant, not an autopilot">
+  A 0.5B VLM running locally in 1.3 seconds is fast enough to feel interactive, but it cannot be trusted blindly on technical engineering diagrams. Spatially grounded OCR tokens cut down hallucinations dramatically, and the output still has to pass through a human-in-the-loop editor before going into a PDF/UA file.
+</Callout>
+
+Next step is building that exact review loop into the macOS app so a professor can fix a 3-tier draft in ten seconds instead of writing alt-text from scratch.
