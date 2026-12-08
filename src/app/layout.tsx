@@ -38,11 +38,24 @@ export const metadata: Metadata = {
     template: "%s — readme.azuanymila.me",
   },
   description: SITE_META.description,
+  authors: [{ name: SITE_META.author, url: SITE_META.portfolioUrl }],
   alternates: {
     canonical: "/",
     types: {
       "application/rss+xml": SITE_META.rssPath,
     },
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE_META.title,
+    title: SITE_META.title,
+    description: SITE_META.description,
+    url: SITE_META.url,
+  },
+  twitter: {
+    card: "summary",
+    title: SITE_META.title,
+    description: SITE_META.description,
   },
   icons: {
     icon: "/logo.svg",

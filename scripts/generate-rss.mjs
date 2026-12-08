@@ -5,6 +5,7 @@ import matter from "gray-matter";
 const SITE_URL = "https://readme.azuanymila.me";
 const POSTS_DIR = path.join(process.cwd(), "content", "posts");
 const OUTPUT_PATH = path.join(process.cwd(), "public", "rss.xml");
+const SITEMAP_PATH = path.join(process.cwd(), "public", "sitemap.xml");
 
 function escapeXml(str) {
   return String(str)
@@ -72,3 +73,28 @@ ${items
 fs.mkdirSync(path.dirname(OUTPUT_PATH), { recursive: true });
 fs.writeFileSync(OUTPUT_PATH, xml, "utf8");
 console.log(`Generated ${OUTPUT_PATH} (${items.length} entries)`);
+
+const latestDate = items[0]?.date ?? new Date().toISOString().slice(0, 10);
+const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE_URL}/</loc>
+    <lastmod>${latestDate}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+${items
+  .map(
+    (item) => `  <url>
+    <loc>${SITE_URL}/posts/${item.slug}</loc>
+    <lastmod>${item.date}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>`,
+  )
+  .join("\n")}
+</urlset>
+`;
+
+fs.writeFileSync(SITEMAP_PATH, sitemapXml, "utf8");
+console.log(`Generated ${SITEMAP_PATH} (${items.length + 1} URLs)`);
