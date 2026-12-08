@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>readme. — Azuany Mila</title>
+    <link>https://readme.azuanymila.me</link>
+    <description>Project build logs, architecture notes, and accessibility write-ups by Azuany Mila.</description>
+    <language>en</language>
+    <atom:link href="https://readme.azuanymila.me/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>How this notebook is structured: static MDX, bilingual posts, and accessible reading</title>
+      <link>https://readme.azuanymila.me/posts/welcome-to-readme</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/welcome-to-readme</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A starter build-log template demonstrating the editorial layout, Shiki code blocks, callouts, interactive SVG diagrams, and bilingual EN/ES publishing.</description>
+    </item>
+    <item>
+      <title>Grouping SwiftUI controls so VoiceOver reads intent, not fragments</title>
+      <link>https://readme.azuanymila.me/posts/voiceover-focus-order-note</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/voiceover-focus-order-note</guid>
+      <pubDate>Sat, 05 Dec 2026 12:00:00 GMT</pubDate>
+      <description>A starter note / TIL template showing how short accessibility tips and code snippets appear on readme.azuanymila.me.</description>
+    </item>
+    <item>
+      <title>Single-language entry template (EN-only example)</title>
+      <link>https://readme.azuanymila.me/posts/tactile-abacus-hardware-template</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/tactile-abacus-hardware-template</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Demonstrates how readme.azuanymila.me handles posts written in only one language without hiding them when readers switch to ES.</description>
+    </item>
+  </channel>
+</rss>

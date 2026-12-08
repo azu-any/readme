@@ -1,0 +1,84 @@
+---
+title: "Cómo está estructurado este cuaderno: MDX estático, entradas bilingües y lectura accesible"
+summary: "Plantilla inicial de bitácora que demuestra el diseño editorial, bloques de código con Shiki, bloques de contexto, diagramas SVG y publicación bilingüe EN/ES."
+date: "2026-12-07"
+type: "build-log"
+tags: ["Systems", "Accessibility"]
+featured: true
+template: true
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+Esta entrada inicial es una **plantilla viva** para bitácoras extensas de proyectos en `readme.azuanymila.me`. Puedes reemplazar o duplicar su carpeta en `content/posts/` cuando quieras publicar tu primera historia técnica.
+
+> La buena escritura técnica deja aire alrededor de la idea: espacio suficiente para la restricción, el callejón sin salida y el momento en que la pieza faltante por fin encajó.
+
+## Por qué un cuaderno separado junto al portafolio
+
+Un portafolio resume lo que construiste para que alguien pueda recorrerlo en dos minutos. Un cuaderno hace lo contrario: baja el ritmo para explicar *por qué* falló un sensor, cómo depuraste un árbol de accesibilidad o qué decisión técnica hizo que un sistema se sintiera natural.
+
+<Callout variant="insight" title="La pieza faltante">
+  Guardar cada entrada en su propia carpeta (`content/posts/<slug>/en.mdx` y `es.mdx`) te permite escribir en cualquier editor, versionar diagramas o fotos con Git y exportar estáticamente directo a Cloudflare Pages.
+</Callout>
+
+## Arquitectura de un vistazo
+
+Al compilar, Next.js lee cada carpeta en `content/posts/`, extrae encabezados para la tabla de contenidos lateral, resalta el código con Shiki sobre papel lila claro y genera HTML estático junto con `rss.xml`.
+
+<DiagramFrame
+  title="Flujo de publicación bilingüe estático"
+  caption="Las carpetas MDX locales se compilan en tiempo de build a páginas HTML estáticas y RSS para Cloudflare Pages, sin base de datos ni dependencias en tiempo de ejecución."
+>
+  <PipelineDiagram />
+</DiagramFrame>
+
+## Bloques de código pensados para papel cálido
+
+En lugar de incrustar rectángulos negros bruscos sobre papel `#faf9f6`, el código descansa sobre `#f4f1f8` con tonos ciruela y verdigrís de alto contraste para pasar de la prosa al código sin fatiga visual.
+
+```tsx title="content/posts/<slug>/es.mdx"
+---
+title: "Construyendo un Ábaco Táctil con Voz"
+summary: "Cómo unimos sensores magnéticos de efecto Hall con retroalimentación de voz de baja latencia."
+date: "2026-12-10"
+type: "build-log"
+tags: ["Hardware", "Accessibility"]
+projectUrl: "https://azuanymila.me/#work"
+---
+```
+
+<Callout variant="a11y" title="Accesibilidad desde la base">
+  Cada control interactivo —selector de idioma, filtros, botón de copiar código y galería de figuras— mantiene áreas táctiles de al menos `44px`, anillos de foco visibles de `2px` en verdigrís oscuro y soporte completo para `prefers-reduced-motion`.
+</Callout>
+
+## Acompañando la prosa con figuras visuales
+
+Cuando una bitácora incluye prototipos físicos, capturas de Xcode Previews o comparativas de diagramas, el componente `PhotoGallery` mantiene pies de figura claros y navegación por teclado sin romper el ancho de lectura de `65ch`.
+
+<PhotoGallery
+  caption="Contenedor de ejemplo para galerías de varias figuras: coloca tus fotos reales en public/posts/<slug>/ y pasa sus rutas aquí."
+  slides={[
+    {
+      label: "Figura 01 — Ritmo del índice",
+      detail: "Filas cronológicas divididas con líneas finas, fechas tabulares e indicadores honestos de idioma.",
+      tone: "paper",
+    },
+    {
+      label: "Figura 02 — Columna de lectura",
+      detail: "Medida de 65ch en Plus Jakarta Sans combinada con encabezados editoriales en Newsreader y tabla lateral fija.",
+      tone: "seafoam",
+    },
+    {
+      label: "Figura 03 — Bloques técnicos",
+      detail: "Marcos amplios de 78ch dan espacio a diagramas y código sin ensanchar las líneas de texto.",
+      tone: "lilac",
+    },
+  ]}
+/>
+
+## Siguientes pasos al publicar
+
+1. Crea una carpeta nueva en `content/posts/nombre-del-proyecto/`.
+2. Agrega `en.mdx`, `es.mdx` o ambos; las entradas en un solo idioma muestran una etiqueta clara de forma automática.
+3. Ejecuta `npm run build` para verificar la exportación estática y regenerar `public/rss.xml`.

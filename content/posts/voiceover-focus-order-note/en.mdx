@@ -1,0 +1,27 @@
+---
+title: "Grouping SwiftUI controls so VoiceOver reads intent, not fragments"
+summary: "A starter note / TIL template showing how short accessibility tips and code snippets appear on readme.azuanymila.me."
+date: "2026-12-05"
+type: "note"
+tags: ["Accessibility", "iOS & visionOS"]
+template: true
+---
+
+When a card displays an icon, a label, and a live metric in separate SwiftUI views, VoiceOver defaults to three separate swipes. Combining children into a single semantic element turns three mechanical stops into one clear sentence.
+
+```swift title="MetricRow.swift"
+HStack(spacing: 12) {
+  Image(systemName: "waveform")
+    .accessibilityHidden(true)
+  Text("Latency")
+  Spacer()
+  Text("\(milliseconds) ms")
+    .monospacedDigit()
+}
+.accessibilityElement(children: .combine)
+.accessibilityLabel("Audio latency, \(milliseconds) milliseconds")
+```
+
+<Callout variant="constraint" title="When not to combine">
+  Avoid `.combine` if the container holds two independent interactive buttons — combining merges their tap actions and hides the secondary control from VoiceOver and Switch Control users.
+</Callout>

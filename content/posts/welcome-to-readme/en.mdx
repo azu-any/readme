@@ -1,0 +1,84 @@
+---
+title: "How this notebook is structured: static MDX, bilingual posts, and accessible reading"
+summary: "A starter build-log template demonstrating the editorial layout, Shiki code blocks, callouts, interactive SVG diagrams, and bilingual EN/ES publishing."
+date: "2026-12-07"
+type: "build-log"
+tags: ["Systems", "Accessibility"]
+featured: true
+template: true
+projectUrl: "https://azuanymila.me"
+projectLabel: "azuanymila.me"
+---
+
+This starter entry is a **live template** for long-form project build logs on `readme.azuanymila.me`. Replace or duplicate its folder in `content/posts/` when you are ready to publish your first project write-up.
+
+> Good technical writing leaves room around the idea — enough space for the constraint, the dead end, and the moment the missing piece finally clicked into place.
+
+## Why a separate notebook beside the portfolio
+
+A portfolio summarizes what shipped so someone can scan your work in two minutes. A notebook does the opposite: it slows down to explain *why* a hardware sensor drifted, how an accessibility tree was debugged, or what trade-off made an on-device pipeline fast enough to feel natural.
+
+<Callout variant="insight" title="The missing piece">
+  Keeping each entry in a single folder (`content/posts/<slug>/en.mdx` and `es.mdx`) lets you draft in any text editor, commit alongside diagrams or photos, and statically export directly to Cloudflare Pages.
+</Callout>
+
+## Architecture at a glance
+
+At build time, Next.js reads every folder inside `content/posts/`, extracts headings for the sticky Table of Contents, highlights code blocks with Shiki on a warm light-lilac paper surface, and emits static HTML plus `rss.xml`.
+
+<DiagramFrame
+  title="Static bilingual publishing pipeline"
+  caption="Local MDX folders compile at build time into static HTML pages and RSS for Cloudflare Pages — zero runtime database or client-side markdown parser."
+>
+  <PipelineDiagram />
+</DiagramFrame>
+
+## Code blocks designed for warm paper
+
+Instead of dropping harsh pitch-black rectangles onto `#faf9f6` paper, code blocks sit on `#f4f1f8` with high-contrast plum and verdigris tokens so reading between prose and code never shocks your eyes.
+
+```tsx title="content/posts/<slug>/en.mdx"
+---
+title: "Building a Speakable Tactile Abacus"
+summary: "How magnetic Hall-effect sensing and low-latency speech feedback came together."
+date: "2026-12-10"
+type: "build-log"
+tags: ["Hardware", "Accessibility"]
+projectUrl: "https://azuanymila.me/#work"
+---
+```
+
+<Callout variant="a11y" title="Accessibility by construction">
+  Every interactive control — language toggle, filter pills, copy-code button, and figure gallery — maintains at least a `44px` target area, visible `2px` Deep Verdigris focus rings, and full `prefers-reduced-motion` support.
+</Callout>
+
+## Pairing prose with visual figures
+
+When a build log includes hardware prototypes, Xcode Previews screenshots, or schematic comparisons, the `PhotoGallery` component keeps captions clear and keyboard-navigable without breaking the `65ch` reading measure.
+
+<PhotoGallery
+  caption="Example multi-figure gallery container — drop real project photos into public/posts/<slug>/ and pass their paths here."
+  slides={[
+    {
+      label: "Figure 01 — Index rhythm",
+      detail: "Hairline-divided chronological rows with tabular dates and bilingual availability indicators.",
+      tone: "paper",
+    },
+    {
+      label: "Figure 02 — Reading column",
+      detail: "65ch measure in Plus Jakarta Sans paired with Newsreader editorial headings and a quiet sticky TOC.",
+      tone: "seafoam",
+    },
+    {
+      label: "Figure 03 — Technical embeds",
+      detail: "Wide-bleed 78ch frames give diagrams and code listings breathing room without widening body lines.",
+      tone: "lilac",
+    },
+  ]}
+/>
+
+## Next steps when publishing
+
+1. Create a new folder under `content/posts/your-project-slug/`.
+2. Add `en.mdx`, `es.mdx`, or both — single-language entries automatically show an honest language note.
+3. Run `npm run build` to verify static export and regenerate `public/rss.xml`.

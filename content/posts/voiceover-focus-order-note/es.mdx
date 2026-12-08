@@ -1,0 +1,27 @@
+---
+title: "Agrupar controles en SwiftUI para que VoiceOver lea intención, no fragmentos"
+summary: "Plantilla inicial de nota / TIL que muestra cómo se presentan consejos breves de accesibilidad y fragmentos de código."
+date: "2026-12-05"
+type: "note"
+tags: ["Accessibility", "iOS & visionOS"]
+template: true
+---
+
+Cuando una tarjeta muestra un ícono, una etiqueta y una métrica en vistas separadas de SwiftUI, VoiceOver exige tres deslizamientos distintos. Combinar los hijos en un solo elemento semántico convierte tres paradas mecánicas en una sola frase clara.
+
+```swift title="MetricRow.swift"
+HStack(spacing: 12) {
+  Image(systemName: "waveform")
+    .accessibilityHidden(true)
+  Text("Latencia")
+  Spacer()
+  Text("\(milliseconds) ms")
+    .monospacedDigit()
+}
+.accessibilityElement(children: .combine)
+.accessibilityLabel("Latencia de audio, \(milliseconds) milisegundos")
+```
+
+<Callout variant="constraint" title="Cuándo no combinar">
+  Evita `.combine` si el contenedor tiene dos botones independientes: combinarlos fusiona sus acciones y oculta el control secundario para usuarios de VoiceOver y Control por Botón.
+</Callout>
