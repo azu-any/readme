@@ -7,6 +7,13 @@
     <language>en</language>
     <atom:link href="https://readme.azuanymila.me/rss.xml" rel="self" type="application/rss+xml" />
     <item>
+      <title>Why negative numbers stay, why PLA melts, and the rotation axis I forgot</title>
+      <link>https://readme.azuanymila.me/posts/abacus-keeping-negatives-and-fixing-alignment</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/abacus-keeping-negatives-and-fixing-alignment</guid>
+      <pubDate>Mon, 07 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Re-reading Rafael Meza Cruz&apos;s 2019 thesis saved the project&apos;s purpose, and one long design session uncovered four mechanical and wiring fixes for the final month.</description>
+    </item>
+    <item>
       <title>How this notebook is structured: static MDX, bilingual posts, and accessible reading</title>
       <link>https://readme.azuanymila.me/posts/welcome-to-readme</link>
       <guid isPermaLink="true">https://readme.azuanymila.me/posts/welcome-to-readme</guid>
@@ -21,11 +28,25 @@
       <description>A starter note / TIL template showing how short accessibility tips and code snippets appear on readme.azuanymila.me.</description>
     </item>
     <item>
-      <title>Single-language entry template (EN-only example)</title>
-      <link>https://readme.azuanymila.me/posts/tactile-abacus-hardware-template</link>
-      <guid isPermaLink="true">https://readme.azuanymila.me/posts/tactile-abacus-hardware-template</guid>
-      <pubDate>Wed, 02 Dec 2026 12:00:00 GMT</pubDate>
-      <description>Demonstrates how readme.azuanymila.me handles posts written in only one language without hiding them when readers switch to ES.</description>
+      <title>4x2 mm vs. 1x2 mm magnets: when real plastic beats the breadboard</title>
+      <link>https://readme.azuanymila.me/posts/abacus-the-magnet-size-problem</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/abacus-the-magnet-size-problem</guid>
+      <pubDate>Thu, 03 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Moving the tactile abacus onto the Bambu Lab A1 Mini exposed a magnetic crosstalk problem, weak holding force, and the real cost of assembling 168 custom beads.</description>
+    </item>
+    <item>
+      <title>Quartus vs. OpenLane at 11:30 PM: hitting silicon walls on the abacus FPGA logic</title>
+      <link>https://readme.azuanymila.me/posts/abacus-quartus-vs-openlane</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/abacus-quartus-vs-openlane</guid>
+      <pubDate>Wed, 25 Nov 2026 12:00:00 GMT</pubDate>
+      <description>What broke when I fed my DE10-Lite Verilog into SKY130A, fixing the PDN-0175 pitch error, switching to KLayout, and finally tracing why the PLL is there.</description>
+    </item>
+    <item>
+      <title>Why I dropped the camera before building the tactile abacus</title>
+      <link>https://readme.azuanymila.me/posts/abacus-skipping-the-camera</link>
+      <guid isPermaLink="true">https://readme.azuanymila.me/posts/abacus-skipping-the-camera</guid>
+      <pubDate>Mon, 24 Aug 2026 12:00:00 GMT</pubDate>
+      <description>Early design notes on rejecting computer vision for an audio-assisted abacus and choosing contactless analog Hall effect sensors instead.</description>
     </item>
   </channel>
 </rss>

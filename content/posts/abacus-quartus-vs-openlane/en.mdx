@@ -53,13 +53,13 @@ Drawing the five polling states out in TikZ made the settling delays much cleare
   <AbacoFsmDiagram />
 </DiagramFrame>
 
-<PhotoGallery
-  caption="Layout output from the Nov 25 OpenLane run. Replace placeholder with the KLayout screenshot in public/posts/abacus-quartus-vs-openlane/."
-  slides={[
-    {
-      label: "Figure 01: SKY130 column_decoder in KLayout",
-      detail: "Native macOS KLayout view of column_decoder.gds after setting DIE_AREA to 100x100 to clear PDN-0175.",
-      tone: "lilac",
-    },
-  ]}
-/>
+<DiagramFrame
+  title="column_decoder.gds — KLayout"
+  caption="Post-route GDSII layout of column_decoder showing routed metal layers and upper_bead / lower_beads pins."
+>
+  <img
+    src="/posts/abacus-quartus-vs-openlane/column-decoder-gds.png"
+    alt="KLayout GDSII view of column_decoder showing routed metal layers and pin labels"
+    className="w-full rounded-[8px]"
+  />
+</DiagramFrame>

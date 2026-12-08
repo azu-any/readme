@@ -6,6 +6,7 @@ import { highlightCode } from "@/lib/highlight";
 import { CodeBlock } from "@/components/mdx/CodeBlock";
 import { Callout } from "@/components/mdx/Callout";
 import { DiagramFrame, PipelineDiagram } from "@/components/mdx/DiagramFrame";
+import { AbacoFsmDiagram } from "@/components/mdx/AbacoFsmDiagram";
 import { PhotoGallery } from "@/components/mdx/PhotoGallery";
 
 interface PreChildProps {
@@ -42,6 +43,7 @@ const mdxComponents = {
   Callout,
   DiagramFrame,
   PipelineDiagram,
+  AbacoFsmDiagram,
   PhotoGallery,
 };
 
