@@ -7,7 +7,7 @@ Personal engineering blog and project notebook by [Azuany Mila](https://azuanymi
 - **Framework:** Next.js 15 (Static HTML Export) + React 19 + TypeScript
 - **Styling:** Tailwind CSS with light & dark plum themes and Modern Editorial typography (`Newsreader`, `Plus Jakarta Sans`, `JetBrains Mono`)
 - **Content:** Local bilingual MDX (`content/posts/<slug>/en.mdx` & `es.mdx`) with Shiki dual-theme syntax highlighting and static RSS (`public/rss.xml`)
-- **Hosting:** Cloudflare Pages (`npm run build` → `out`)
+- **Hosting:** Cloudflare Workers (Static Assets via `wrangler.jsonc`: `npm run build` → `npx wrangler deploy`)
 
 ## Local Development
 
